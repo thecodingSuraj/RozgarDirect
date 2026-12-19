@@ -1,3 +1,28 @@
-const BASE='http://localhost:8080/api';
-export const currentUser=()=>JSON.parse(localStorage.getItem('rd_user')||'null');
-export async function api(path,opts={}){const token=localStorage.getItem('rd_token');const r=await fetch(BASE+path,{...opts,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{}),...(opts.headers||{})}});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||d.message||`Request failed (${r.status})`);return d;}
+
+const BASE = import.meta.env.VITE_API_BASE_URL || '/api';
+
+export const currentUser = () =>
+  JSON.parse(localStorage.getItem('rd_user') || 'null');
+
+export async function api(path, opts = {}) {
+  const token = localStorage.getItem('rd_token');
+
+  const response = await fetch(`${BASE}${path}`, {
+    ...opts,
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(opts.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || data.message || `Request failed (${response.status})`
+    );
+  }
+
+  return data;
+}
